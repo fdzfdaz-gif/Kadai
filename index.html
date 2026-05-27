@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadai - 会津大学生向け課題管理App</title>
+    <meta name="description" content="会津大学生のためのシンプルで美しいふせん風課題管理アプリケーション。課題の進捗状況を視覚的に管理できます。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="sticky-note" class="logo-icon"></i>
+                    <span>Kadai</span>
+                </div>
+                <span class="badge-version">v1.0.0</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="view-board-btn">
+                    <i data-lucide="kanban"></i>ボード表示
+                </button>
+                <button class="nav-item" id="view-grid-btn">
+                    <i data-lucide="layout-grid"></i>ふせん一覧
+                </button>
+            </nav>
+
+            <div class="stats-panel">
+                <h3>状況サマリー</h3>
+                <div class="stat-row">
+                    <span class="stat-label"><i data-lucide="alert-circle" class="color-todo"></i> 未着手</span>
+                    <span class="stat-val" id="stat-todo">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i data-lucide="loader" class="color-progress"></i> 進行中</span>
+                    <span class="stat-val" id="stat-progress">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i data-lucide="check-circle" class="color-done"></i> 完了</span>
+                    <span class="stat-val" id="stat-done">0</span>
+                </div>
+                <div class="stat-row urgent-row">
+                    <span class="stat-label"><i data-lucide="clock" class="color-urgent"></i> 24h以内締め切り</span>
+                    <span class="stat-val" id="stat-urgent">0</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p class="university-tag">University of Aizu</p>
+                <p class="footer-desc">のちに Shusseki に統合予定</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="app-header">
+                <div class="header-left">
+                    <h1>課題ダッシュボード</h1>
+                    <p class="subtitle">直感的なふせん操作で、課題の提出期限を逃さない</p>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-primary" id="add-task-btn">
+                        <i data-lucide="plus"></i>新しい課題を追加
+                    </button>
+                </div>
+            </header>
+
+            <!-- Search, Filter & Sort Bar -->
+            <section class="control-bar">
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="課題名や講義名で検索...">
+                </div>
+                <div class="filters-group">
+                    <div class="filter-select-wrapper">
+                        <i data-lucide="book-open" class="filter-icon"></i>
+                        <select id="filter-subject">
+                            <option value="all">すべての講義</option>
+                            <!-- Subjects will be dynamically inserted here -->
+                        </select>
+                    </div>
+                    <div class="filter-select-wrapper" id="status-filter-wrapper" style="display: none;">
+                        <i data-lucide="sliders" class="filter-icon"></i>
+                        <select id="filter-status">
+                            <option value="all">すべての状態</option>
+                            <option value="todo">未着手</option>
+                            <option value="progress">進行中</option>
+                            <option value="done">完了</option>
+                        </select>
+                    </div>
+                    <div class="filter-select-wrapper">
+                        <i data-lucide="arrow-up-down" class="filter-icon"></i>
+                        <select id="sort-by">
+                            <option value="deadline-asc">期限が近い順</option>
+                            <option value="deadline-desc">期限が遠い順</option>
+                            <option value="created-desc">追加された順 (新しい順)</option>
+                            <option value="created-asc">追加された順 (古い順)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kanban Board View -->
+            <section class="board-view" id="board-view">
+                <div class="board-column" data-status="todo">
+                    <div class="column-header">
+                        <h2>未着手 <span class="column-count" id="count-todo">0</span></h2>
+                        <span class="column-bar todo-bar"></span>
+                    </div>
+                    <div class="column-cards" id="column-todo">
+                        <!-- Sticky notes go here -->
+                    </div>
+                </div>
+
+                <div class="board-column" data-status="progress">
+                    <div class="column-header">
+                        <h2>進行中 <span class="column-count" id="count-progress">0</span></h2>
+                        <span class="column-bar progress-bar"></span>
+                    </div>
+                    <div class="column-cards" id="column-progress">
+                        <!-- Sticky notes go here -->
+                    </div>
+                </div>
+
+                <div class="board-column" data-status="done">
+                    <div class="column-header">
+                        <h2>完了 <span class="column-count" id="count-done">0</span></h2>
+                        <span class="column-bar done-bar"></span>
+                    </div>
+                    <div class="column-cards" id="column-done">
+                        <!-- Sticky notes go here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Flat Grid View (Alternative View) -->
+            <section class="grid-view hidden" id="grid-view">
+                <div class="grid-cards" id="all-cards-grid">
+                    <!-- Flat list of sticky notes go here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Modal (Add/Edit) -->
+    <div class="modal-overlay hidden" id="task-modal">
+        <div class="modal-content glass">
+            <header class="modal-header">
+                <h2 id="modal-title-text">新しい課題</h2>
+                <button class="btn-close" id="modal-close-btn"><i data-lucide="x"></i></button>
+            </header>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title">課題タイトル <span class="required">*</span></label>
+                    <input type="text" id="task-title" required placeholder="例: 課題レポート3 / ミニテスト2">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="task-subject">講義名 <span class="required">*</span></label>
+                        <div class="subject-input-wrapper">
+                            <input type="text" id="task-subject" required placeholder="例: プログラミングA" list="subject-presets">
+                            <datalist id="subject-presets">
+                                <option value="プログラミングA"></option>
+                                <option value="プログラミングB"></option>
+                                <option value="コンピュータ理工学演習"></option>
+                                <option value="離散数学"></option>
+                                <option value="アルゴリズムとデータ構造"></option>
+                                <option value="オペレーティングシステム"></option>
+                                <option value="コンピュータアーキテクチャ"></option>
+                                <option value="データベースシステム"></option>
+                                <option value="英語I"></option>
+                                <option value="英語II"></option>
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="task-status-select">ステータス</label>
+                        <select id="task-status-select">
+                            <option value="todo">未着手</option>
+                            <option value="progress">進行中</option>
+                            <option value="done">完了</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="task-deadline">提出期限 <span class="required">*</span></label>
+                        <input type="datetime-local" id="task-deadline" required>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>ふせんの色</label>
+                        <div class="color-picker-group">
+                            <label class="color-radio option-yellow" title="イエロー">
+                                <input type="radio" name="task-color" value="yellow" checked>
+                                <span class="color-dot"></span>
+                            </label>
+                            <label class="color-radio option-pink" title="ピンク">
+                                <input type="radio" name="task-color" value="pink">
+                                <span class="color-dot"></span>
+                            </label>
+                            <label class="color-radio option-blue" title="ブルー">
+                                <input type="radio" name="task-color" value="blue">
+                                <span class="color-dot"></span>
+                            </label>
+                            <label class="color-radio option-green" title="グリーン">
+                                <input type="radio" name="task-color" value="green">
+                                <span class="color-dot"></span>
+                            </label>
+                            <label class="color-radio option-purple" title="パープル">
+                                <input type="radio" name="task-color" value="purple">
+                                <span class="color-dot"></span>
+                            </label>
+                            <label class="color-radio option-orange" title="オレンジ">
+                                <input type="radio" name="task-color" value="orange">
+                                <span class="color-dot"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-notes">詳細・メモ</label>
+                    <textarea id="task-notes" rows="4" placeholder="課題範囲、注意点、提出方法（Moodle、LMSなど）をメモ..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="modal-cancel-btn">キャンセル</button>
+                    <button type="button" class="btn btn-danger hidden" id="modal-delete-btn"><i data-lucide="trash-2"></i>削除</button>
+                    <button type="submit" class="btn btn-primary" id="modal-submit-btn">保存する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons on page load
+        lucide.createIcons();
+    </script>
+</body>
+</html>
